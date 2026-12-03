@@ -43,7 +43,7 @@ h1{font-size:clamp(54px,9vw,92px);line-height:1;letter-spacing:6px;margin:4px 0 
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .step{position:relative;padding:12px;border-radius:16px;background:#ffffff08;border:1px solid transparent;transition:.3s}
 .step b{display:block;font:600 16px Fredoka}.step span{display:block;font-size:12.5px;color:var(--mu);line-height:1.35;margin-top:2px}
-.el{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:99px;font:600 12px Fredoka;background:#ffffff12;color:var(--mu)}.el.ok{background:#19d3a822;color:var(--c)}.el.no{background:#ff5fb022;color:#ff8fc8}
+.cdn{display:block;margin-top:6px;font:600 13px Fredoka;color:#fff;font-variant-numeric:tabular-nums}.el{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:99px;font:600 12px Fredoka;background:#ffffff12;color:var(--mu)}.el.ok{background:#19d3a822;color:var(--c)}.el.no{background:#ff5fb022;color:#ff8fc8}
 .step.on{border-color:var(--c);background:#19d3a812}.step.on b{color:var(--c)}.step.done{opacity:.55}
 .cd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px}
 .cd .lbl{color:var(--mu);font-size:13px}.cd b{font-size:clamp(30px,5vw,40px);font-weight:600;letter-spacing:1px;font-variant-numeric:tabular-nums}
@@ -52,7 +52,7 @@ h1{font-size:clamp(54px,9vw,92px);line-height:1;letter-spacing:6px;margin:4px 0 
 .fill:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff00 0 10px,#ffffff30 10px 20px);background-size:28px 100%;animation:slide 1s linear infinite}
 @keyframes slide{to{background-position:28px 0}}
 .bi{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}.pct{font-size:28px;font-weight:600}.bi small{color:var(--mu);font-size:14px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:99px;background:#ffffff0c;margin-bottom:16px}
+.seg{display:grid;grid-template-columns:1fr;gap:6px;padding:5px;border-radius:99px;background:#ffffff0c;margin-bottom:16px}
 .seg button{border:0;border-radius:99px;padding:11px 8px;background:transparent;color:var(--mu);font:600 15px Fredoka;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .seg button.on{background:var(--g);color:#fff;box-shadow:0 6px 18px #7a6bff55}.seg button:disabled{cursor:not-allowed;opacity:.5}
 .seg em{font-style:normal;font-size:10.5px;letter-spacing:.5px;padding:2px 7px;border-radius:99px;background:#ffffff1c;text-transform:uppercase}
@@ -76,13 +76,13 @@ h1{font-size:clamp(54px,9vw,92px);line-height:1;letter-spacing:6px;margin:4px 0 
 <section class="art"><div class="frame" id="frame"></div><div class="thumbs" id="thumbs"></div></section>
 <section>
 <div class="eyebrow">More than colors</div><h1>YORI</h1>
-<p class="lead">3,333 YORI on Robinhood Chain.</p>
+<p class="lead">3,333 YORI.</p>
 <div class="live" id="live"><i></i><span id="livet">Loading…</span></div>
 <div class="card"><div class="steps" id="steps"></div></div>
 <div class="card"><div class="cd"><div><div class="lbl" id="cdl">&nbsp;</div><b id="cdt">--:--:--</b></div><div style="text-align:right"><div class="lbl" id="start1"></div></div></div>
 <div class="bar"><div class="fill" id="fill"></div></div>
 <div class="bi"><span class="pct" id="pct">0%</span><small id="cnt">0 / 3,333 minted</small></div></div>
-<div class="card"><div class="seg" id="seg"><button class="on" data-c="rh">Robinhood</button><button data-c="apt" disabled>Aptos <em>soon</em></button></div>
+<div class="card"><div class="seg" id="seg"><button class="on" data-c="rh">Robinhood</button></div>
 <div class="q"><div><div class="big" style="font-size:19px">Quantity</div><div class="mu" style="color:var(--mu);font-size:13px" id="allow"></div></div>
 <div class="stp"><button id="minus">−</button><output id="qty">1</output><button id="plus">+</button></div></div>
 <p class="note" id="note"></p>
@@ -121,11 +121,13 @@ function paint(){
  const lt=!ok?'Opening soon':S.paused?'Mint paused':soldout?'Sold out':ph===0?'Not started':ph===1?'GTD live':ph===2?'FCFS live':'Public live';
  const live=$('#live');live.className='live '+(soldout?'end':ok&&!S.paused&&ph>0?'go':'');$('#livet').textContent=lt;
  tick();refreshUser();ui()}
+function stepCd(i){if(!S||!S.configured||!S.start)return'';const ph=phase(),st=[S.start,S.gtdEnd,S.fcfsEnd],en=[S.gtdEnd,S.fcfsEnd,0];
+ if(ph<i+1)return'Starts in '+hms(st[i]-now());if(ph===i+1)return i<2?'Ends in '+hms(en[i]-now()):'Live now';return'Ended'}
 function renderSteps(){const ph=phase(),ok=S&&S.configured;
- const st=[['GTD','1 hour',ok&&S.start?utc(S.start):'12:00 UTC'],['FCFS','1 hour',ok&&S.gtdEnd?utc(S.gtdEnd):'After GTD'],['Public','Until sold out',ok&&S.fcfsEnd?utc(S.fcfsEnd):'After FCFS']];
+ const st=[['GTD','1 hour',ok&&S.start?utc(S.start):'12:00 UTC'],['FCFS','1 hour',ok&&S.gtdEnd?utc(S.gtdEnd):''],['Public','Until sold out',ok&&S.fcfsEnd?utc(S.fcfsEnd):'']];
  const el=i=>{if(i===2)return['Eligible','ok'];if(!acct)return['Connect to check',''];const left=i===0?mine.gl-mine.gtd:mine.fl-mine.fcfs;return left>0?[`Eligible · ${left} left`,'ok']:['Limit reached','no']};
- $('#steps').innerHTML=st.map((s,i)=>{const e=el(i);return `<div class="step ${ph===i+1?'on':ph>i+1?'done':''}"><b>${s[0]}</b><span>${s[1]}<br>${s[2]}</span><span class="el ${e[1]}">${e[0]}</span></div>`}).join('')}
-function tick(){if(!S||!S.configured||!S.start){$('#cdl').textContent=S&&S.configured?'Start time to be announced':'Mint opens soon';$('#cdt').textContent='--:--:--';return}
+ $('#steps').innerHTML=st.map((s,i)=>{const e=el(i);return `<div class="step ${ph===i+1?'on':ph>i+1?'done':''}"><b>${s[0]}</b><span>${s[1]}${s[2]?'<br>'+s[2]:''}</span><span class="cdn" data-i="${i}">${stepCd(i)}</span><span class="el ${e[1]}">${e[0]}</span></div>`}).join('')}
+function tick(){document.querySelectorAll('.cdn').forEach(e=>e.textContent=stepCd(+e.dataset.i));if(!S||!S.configured||!S.start){$('#cdl').textContent=S&&S.configured?'Start time to be announced':'Mint opens soon';$('#cdt').textContent='--:--:--';return}
  const ph=phase(),t=ph===0?S.start:ph===1?S.gtdEnd:ph===2?S.fcfsEnd:0;
  $('#cdl').textContent=ph===0?'Mint starts in':ph===1?'GTD ends in':ph===2?'FCFS ends in':'Public mint';$('#cdt').textContent=ph===3?'Live now':hms(t-now())}
 setInterval(()=>{tick();const ph=phase();if(ph!==tick.last){tick.last=ph;paint()}},1000);
