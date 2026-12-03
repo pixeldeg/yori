@@ -79,7 +79,7 @@ $("#sh").onclick=async()=>{const text="Just applied for the YORI whitelist on @A
 if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text});return}catch(e){}}
 const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="yori-wl-"+U.handle+".png";a.click();window.open("https://x.com/intent/tweet?text="+encodeURIComponent(text),"_blank")}}
 /* CHECKER */
-function checker(){$("#app").innerHTML=`<h2>WL Checker</h2><div class="card"><input id="cw" placeholder="Paste Aptos wallet (0x…)"><button class="btn s" style="margin-top:12px" id="cb">Check</button><p id="cr"></p></div>`;
+function checker(){$("#app").innerHTML=`<h2>WL Checker</h2><div class="card"><input id="cw" placeholder="Paste EVM or Aptos wallet (0x…)"><button class="btn s" style="margin-top:12px" id="cb">Check</button><p id="cr"></p></div>`;
 $("#cb").onclick=async()=>{const o=$("#cr");o.textContent="Checking…";const j=await api("checker?wallet="+encodeURIComponent($("#cw").value));o.innerHTML=j.error?`<span class="err">${esc(j.error)}</span>`:j.found?`Whitelisted${j.role?" · "+esc(j.role):""}`:"Not on the whitelist. The list is updated prior to mint."}}
 (async()=>{const j=await api("me");if(j.user){U=j.user;CFG=j.cfg||CFG}route()})();
 </script></body></html>
